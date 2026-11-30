@@ -3,6 +3,7 @@ import { supabase } from './supabaseClient'
 import StudentLeave from './StudentLeave'
 import WardenLeave from './WardenLeave'
 import ParentLeave from './ParentLeave'
+import GuardGate from './GuardGate'
 
 const ROLE_NAMES = {
   student: 'Student',
@@ -45,11 +46,7 @@ export default function Home({ session }) {
       {profile && profile.role === 'student' && <StudentLeave />}
       {profile && (profile.role === 'warden' || profile.role === 'admin') && <WardenLeave />}
       {profile && profile.role === 'parent' && <ParentLeave />}
-      {profile && profile.role === 'guard' && (
-        <div className="panel">
-          <p>The security guard screen is coming in a later step.</p>
-        </div>
-      )}
+      {profile && profile.role === 'guard' && <GuardGate />}
     </div>
   )
 }

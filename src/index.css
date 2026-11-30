@@ -65,3 +65,4 @@ button.danger { color: #b3261e; background: transparent; border: 1px solid #b326
 .choice span { font-weight: 400; color: #55677a; font-size: 0.9rem; }
 label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
 label.check input { width: auto; margin: 0; }
+.reader { width: 100%; max-width: 320px; margin: 12px auto 0; }

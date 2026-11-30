@@ -1,20 +1,19 @@
 import { useEffect, useState } from 'react'
+import { supabase } from './supabaseClient'
+import Login from './Login'
+import Home from './Home'
 
 export default function App() {
-  const [status, setStatus] = useState('Checking...')
+  const [session, setSession] = useState(undefined)
 
   useEffect(() => {
-    fetch(import.meta.env.VITE_SUPABASE_URL + '/auth/v1/health', {
-      headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
+    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    const { data } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession)
     })
-      .then((r) => setStatus(r.ok ? 'Connected to the database' : 'Cannot connect'))
-      .catch(() => setStatus('Cannot connect'))
+    return () => data.subscription.unsubscribe()
   }, [])
 
-  return (
-    <main style={{ padding: 24, fontFamily: 'sans-serif' }}>
-      <h1>Hostel360</h1>
-      <p>{status}</p>
-    </main>
-  )
+  if (session === undefined) return <div className="card"><p>Loading...</p></div>
+  return session ? <Home session={session} /> : <Login />
 }

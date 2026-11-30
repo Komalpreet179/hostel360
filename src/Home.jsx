@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
+import StudentLeave from './StudentLeave'
+import WardenLeave from './WardenLeave'
+import ParentLeave from './ParentLeave'
 
 const ROLE_NAMES = {
   student: 'Student',
@@ -22,19 +25,31 @@ export default function Home({ session }) {
   }, [session])
 
   return (
-    <div className="card">
-      <h1>Hostel360</h1>
-      {profile === undefined && <p>Loading...</p>}
-      {profile === null && (
-        <p>Your account has no role yet. Please ask the warden to set it up.</p>
+    <div className="page">
+      <div className="panel between">
+        <div>
+          <h1>Hostel360</h1>
+          {profile === undefined && <p className="muted">Loading...</p>}
+          {profile === null && (
+            <p className="muted">Your account has no role yet. Please ask the warden to set it up.</p>
+          )}
+          {profile && (
+            <p className="muted">
+              {profile.full_name} · {ROLE_NAMES[profile.role]}
+            </p>
+          )}
+        </div>
+        <button className="plain" onClick={() => supabase.auth.signOut()}>Sign out</button>
+      </div>
+
+      {profile && profile.role === 'student' && <StudentLeave />}
+      {profile && (profile.role === 'warden' || profile.role === 'admin') && <WardenLeave />}
+      {profile && profile.role === 'parent' && <ParentLeave />}
+      {profile && profile.role === 'guard' && (
+        <div className="panel">
+          <p>The security guard screen is coming in a later step.</p>
+        </div>
       )}
-      {profile && (
-        <>
-          <p>Welcome, {profile.full_name}</p>
-          <p>You are signed in as: <strong>{ROLE_NAMES[profile.role]}</strong></p>
-        </>
-      )}
-      <button className="plain" onClick={() => supabase.auth.signOut()}>Sign out</button>
     </div>
   )
 }
